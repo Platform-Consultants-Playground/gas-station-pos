@@ -38,7 +38,7 @@ function playTone(frequency = 740, duration = 0.065, delay = 0) {
   }
 }
 
-export default function StoreCheckout({ onComplete, lastReceipt, onReceipt }) {
+export default function StoreCheckout({ isActive = true, onComplete, lastReceipt, onReceipt }) {
   const [category, setCategory] = useState('All items');
   const [search, setSearch] = useState('');
   const [cart, setCart] = useState([]);
@@ -76,6 +76,7 @@ export default function StoreCheckout({ onComplete, lastReceipt, onReceipt }) {
   }
 
   useEffect(() => {
+    if (!isActive) return undefined;
     function handleScanner(event) {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target;
@@ -98,10 +99,14 @@ export default function StoreCheckout({ onComplete, lastReceipt, onReceipt }) {
       if (scanBuffer.current.length > 32) scanBuffer.current = event.key;
     }
     window.addEventListener('keydown', handleScanner);
-    return () => window.removeEventListener('keydown', handleScanner);
-  });
+    return () => {
+      window.removeEventListener('keydown', handleScanner);
+      scanBuffer.current = '';
+    };
+  }, [isActive]);
 
   useEffect(() => {
+    if (!isActive) return undefined;
     function focusSearch(event) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
@@ -110,7 +115,7 @@ export default function StoreCheckout({ onComplete, lastReceipt, onReceipt }) {
     }
     window.addEventListener('keydown', focusSearch);
     return () => window.removeEventListener('keydown', focusSearch);
-  }, []);
+  }, [isActive]);
 
   const visibleProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -164,8 +169,16 @@ export default function StoreCheckout({ onComplete, lastReceipt, onReceipt }) {
 
   function handleComplete(sale) {
     setCart([]);
+    setAgeProduct(null);
     onReceipt(sale.receipt);
     onComplete(sale);
+  }
+
+  function cancelSale() {
+    setCart([]);
+    setAgeProduct(null);
+    setAgeMessage('');
+    setCashierMessage('Sale canceled.');
   }
 
   function noSale() {
@@ -174,7 +187,7 @@ export default function StoreCheckout({ onComplete, lastReceipt, onReceipt }) {
   }
 
   return (
-    <div className="workspace store-workspace">
+    <div className="workspace store-workspace" hidden={!isActive}>
       <aside className="store-rail">
         <div className="rail-heading"><span>SELL</span><strong>Categories</strong></div>
         <nav className="category-list" aria-label="Product categories">
@@ -258,6 +271,7 @@ export default function StoreCheckout({ onComplete, lastReceipt, onReceipt }) {
         cart={cart}
         onChangeQuantity={changeQuantity}
         onComplete={handleComplete}
+        onCancelSale={cancelSale}
         lastReceipt={lastReceipt}
         receiptRequest={receiptRequest}
       />

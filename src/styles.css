@@ -50,6 +50,7 @@ h1, h2, h3, p { margin-top: 0; }
 .cashier small { font-size: 9px; color: var(--muted); }
 
 .workspace { width: min(1800px, 100%); margin: 0 auto; padding: 20px 24px 24px; flex: 1; }
+.workspace[hidden] { display: none !important; }
 .store-workspace { display: grid; grid-template-columns: 196px minmax(0, 1fr) minmax(340px, 380px); gap: 17px; align-items: start; }
 .store-rail { min-width: 0; padding: 15px 11px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); position: sticky; top: 14px; }
 .rail-heading { display: grid; gap: 5px; padding: 2px 6px 11px; }
@@ -128,6 +129,9 @@ h1, h2, h3, p { margin-top: 0; }
 
 .cart-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 9px; min-height: 530px; box-shadow: 0 8px 22px #0002; display: flex; flex-direction: column; overflow: hidden; position: sticky; top: 14px; }
 .cart-heading { padding: 15px 15px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+.cart-heading-actions { display: flex; align-items: center; gap: 6px; }
+.cancel-sale { border: 1px solid #65414a; border-radius: 20px; background: #2b2029; color: #f0a09b; padding: 6px 8px; font-size: 7px; font-weight: 700; white-space: nowrap; }
+.cancel-sale:hover { background: #422630; border-color: #9c5965; }
 .cart-kicker { color: #8392a8; font-size: 7px; letter-spacing: .8px; font-weight: 700; margin: 0 0 6px; }
 .cart-heading h2 { font-size: 14px; margin: 0; }
 .cart-count { display: inline-grid; place-items: center; min-width: 19px; height: 19px; border-radius: 50%; background: #27374b; color: #b6c4d6; font-size: 9px; margin-left: 4px; vertical-align: 1px; }

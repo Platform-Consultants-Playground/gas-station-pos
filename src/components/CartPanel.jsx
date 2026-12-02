@@ -4,7 +4,7 @@ import { calculateCart } from '../pricing.js';
 
 const centsToMoney = (cents) => money(cents / 100);
 
-export default function CartPanel({ cart, onChangeQuantity, onComplete, lastReceipt, receiptRequest }) {
+export default function CartPanel({ cart, onChangeQuantity, onComplete, onCancelSale, lastReceipt, receiptRequest }) {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [receipt, setReceipt] = useState(null);
@@ -64,6 +64,9 @@ export default function CartPanel({ cart, onChangeQuantity, onComplete, lastRece
       setCheckoutOpen(false);
       setTender('card');
       setCashReceived('');
+      setBasketCoupon(false);
+      setTaxExempt(false);
+      setIgnoreStacking(false);
       setReceipt(newReceipt);
       setReceiptOpen(true);
       try {
@@ -101,12 +104,26 @@ export default function CartPanel({ cart, onChangeQuantity, onComplete, lastRece
     if (!processing) setCheckoutOpen(false);
   }
 
+  function cancelSale() {
+    if (!cart.length || processing) return;
+    setCheckoutOpen(false);
+    setTender('card');
+    setCashReceived('');
+    setBasketCoupon(false);
+    setTaxExempt(false);
+    setIgnoreStacking(false);
+    onCancelSale();
+  }
+
   return (
     <>
       <aside className="cart-panel">
         <div className="cart-heading">
           <div><p className="cart-kicker">REGISTER 01 · ORDER #1049</p><h2>Current sale <span className="cart-count">{itemCount}</span></h2></div>
-          <span className="sale-live"><i className="live-dot" /> LIVE</span>
+          <div className="cart-heading-actions">
+            {cart.length > 0 && <button className="cancel-sale" onClick={cancelSale} disabled={processing}>Cancel sale</button>}
+            <span className="sale-live"><i className="live-dot" /> LIVE</span>
+          </div>
         </div>
         <div className="cart-items">
           {cart.length === 0 ? (

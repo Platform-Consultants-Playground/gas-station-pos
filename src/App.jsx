@@ -15,9 +15,13 @@ export default function App() {
   return (
     <div className="app-shell">
       <TopBar activeTab={activeTab} onTabChange={setActiveTab} saleCount={sales.length} />
-      {activeTab === 'store'
-        ? <StoreCheckout onComplete={recordSale} lastReceipt={lastReceipt} onReceipt={setLastReceipt} />
-        : <FuelCheckout onComplete={recordSale} />}
+      <StoreCheckout
+        isActive={activeTab === 'store'}
+        onComplete={recordSale}
+        lastReceipt={lastReceipt}
+        onReceipt={setLastReceipt}
+      />
+      <FuelCheckout isActive={activeTab === 'fuel'} onComplete={recordSale} />
       <footer className="app-footer">
         <span>LIKES MARKET & FUEL <b>·</b> POS DEMO</span>
         <span>Store and fuel transactions are recorded locally for demonstration.</span>

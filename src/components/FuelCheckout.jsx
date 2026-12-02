@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { fuelGrades, money, recentSales } from '../data.js';
 
-export default function FuelCheckout({ onComplete }) {
+export default function FuelCheckout({ isActive = true, onComplete }) {
   const [pump, setPump] = useState(4);
   const [gradeId, setGradeId] = useState('regular');
   const [unit, setUnit] = useState('dollars');
@@ -27,7 +27,7 @@ export default function FuelCheckout({ onComplete }) {
   }
 
   return (
-    <div className="workspace fuel-workspace">
+    <div className="workspace fuel-workspace" hidden={!isActive}>
       <main className="fuel-main">
         <div className="page-heading fuel-heading">
           <div>

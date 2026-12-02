@@ -21,7 +21,7 @@ flowchart TD
     Fuel --> App
 ```
 
-`App.jsx` owns the selected top-level view, sale count, and last store receipt. The store and fuel workflows are independent components that report completed sales back to `App`. Store checkout passes cart data and callbacks to `CartPanel`; the panel calls the pure pricing functions to calculate discounts, taxable totals, and tax. All transaction state stays in the browser.
+`App.jsx` owns the selected top-level view, sale count, and last store receipt. It keeps both workflow components mounted and toggles their visibility, so switching between Store and Fuel does not discard an in-progress transaction. The store and fuel workflows report completed sales back to `App`. Store checkout passes cart data and callbacks to `CartPanel`; the panel calls the pure pricing functions to calculate discounts, taxable totals, and tax. Canceling or completing the store sale clears its cart. All transaction state stays in the browser.
 
 ## Project map
 
