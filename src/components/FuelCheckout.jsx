@@ -9,17 +9,25 @@ export default function FuelCheckout({ isActive = true, onComplete, onReceipt, s
   const [amount, setAmount] = useState('40');
   const [completedSale, setCompletedSale] = useState(null);
   const [receipt, setReceipt] = useState(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [tender, setTender] = useState('card');
+  const [cashReceived, setCashReceived] = useState('');
+  const [processing, setProcessing] = useState(false);
   const grade = fuelGrades.find((item) => item.id === gradeId);
   const enteredAmount = Math.max(0, Number(amount) || 0);
   const saleTotal = unit === 'dollars' ? enteredAmount : enteredAmount * grade.price;
+  const saleTotalCents = Math.round(saleTotal * 100);
   const gallons = unit === 'dollars' ? enteredAmount / grade.price : enteredAmount;
+  const cashReceivedCents = Math.round((Number(cashReceived) || 0) * 100);
+  const canComplete = tender !== 'cash' || cashReceivedCents >= saleTotalCents;
   const preview = useMemo(() => gallons.toFixed(2), [gallons]);
   const displayedSales = [...sales, ...recentSales].slice(0, 3);
 
   function completeFuelSale() {
-    if (!saleTotal || completedSale) return;
+    if (!saleTotal || completedSale || !canComplete) return;
     const completedAt = new Date();
-    const totalCents = Math.round(saleTotal * 100);
+    const changeCents = tender === 'cash' ? cashReceivedCents - saleTotalCents : 0;
+    const tenderLabel = tender === 'cash' ? 'Cash' : 'Card · simulated';
     const receiptData = {
       type: 'Fuel',
       receiptNumber: `3023-${completedAt.getTime().toString().slice(-6)}`,
@@ -27,35 +35,52 @@ export default function FuelCheckout({ isActive = true, onComplete, onReceipt, s
       lines: [{
         label: `Pump ${String(pump).padStart(2, '0')} · ${grade.name}`,
         detail: `${preview} gal @ ${money(grade.price)}/gal`,
-        unitPriceCents: totalCents,
-        subtotalCents: totalCents,
+        unitPriceCents: saleTotalCents,
+        subtotalCents: saleTotalCents,
       }],
-      subtotalCents: totalCents,
+      subtotalCents: saleTotalCents,
       discountCents: 0,
       promos: [],
       loyalty: { status: 'not-connected' },
-      totalCents,
-      tender: 'Fuel sale · simulated',
-      changeCents: 0,
+      totalCents: saleTotalCents,
+      tender: tenderLabel,
+      cashReceivedCents: tender === 'cash' ? cashReceivedCents : null,
+      changeCents,
     };
     const sale = {
       type: 'Fuel',
       label: `Pump ${String(pump).padStart(2, '0')} · ${grade.name} · ${preview} gal`,
       total: saleTotal,
       gallons,
-      tender: 'Fuel sale · simulated',
+      tender: tenderLabel,
+      change: changeCents / 100,
       receipt: receiptData,
     };
     setCompletedSale(sale);
     setReceipt(receiptData);
     setAmount('');
+    setCashReceived('');
+    setCheckoutOpen(false);
+    setProcessing(false);
     onReceipt(receiptData);
     onComplete(sale);
+  }
+
+  function finishCheckout() {
+    if (!saleTotal || completedSale || processing || !canComplete) return;
+    if (tender === 'card') {
+      setProcessing(true);
+      window.setTimeout(completeFuelSale, 2000);
+    } else {
+      completeFuelSale();
+    }
   }
 
   function setNextAmount(value) {
     setAmount(value);
     setCompletedSale(null);
+    setTender('card');
+    setCashReceived('');
   }
 
   return (
@@ -115,7 +140,7 @@ export default function FuelCheckout({ isActive = true, onComplete, onReceipt, s
             <div><span>Estimated volume</span><strong>~{preview} gal</strong></div>
             <div className="estimate-total"><span>Prepay total</span><strong>{money(saleTotal)}</strong></div>
           </div>
-          <button className="fuel-complete" disabled={!saleTotal || Boolean(completedSale)} onClick={completeFuelSale}>Complete fuel sale <span>→</span></button>
+          <button className="fuel-complete" disabled={!saleTotal || Boolean(completedSale)} onClick={() => setCheckoutOpen(true)}>Complete fuel sale <span>→</span></button>
           <p className="fuel-demo-note">Demo only · No pump or payment system is connected</p>
           {completedSale && (
             <div className="fuel-success" role="status">
@@ -138,6 +163,49 @@ export default function FuelCheckout({ isActive = true, onComplete, onReceipt, s
           </div>
         </section>
       </aside>
+      {checkoutOpen && (
+        <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && !processing && setCheckoutOpen(false)}>
+          <section className="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="fuel-checkout-title">
+            {!processing && <button className="modal-close" onClick={() => setCheckoutOpen(false)} aria-label="Close fuel checkout">×</button>}
+            <span className="modal-kicker">FORECOURT · REGISTER 01</span>
+            <h2 id="fuel-checkout-title">{processing ? 'Processing card' : 'Complete fuel sale'}</h2>
+            <p className="modal-description">{processing ? 'Simulating card authorization. No payment is sent.' : 'Select how the customer is paying. This demo does not process a real payment.'}</p>
+            <div className="modal-total"><span>Total due</span><strong>{money(saleTotal)}</strong></div>
+            {processing ? (
+              <div className="processing-state" role="status"><span className="spinner" /> Please wait · processing for 2 seconds</div>
+            ) : (
+              <>
+                <div className="tender-options" role="group" aria-label="Payment type">
+                  <button className={tender === 'card' ? 'tender-option selected' : 'tender-option'} onClick={() => setTender('card')}>
+                    <span className="tender-icon">▤</span><span><strong>Card</strong><small>Simulated · no charge</small></span>{tender === 'card' && <b>✓</b>}
+                  </button>
+                  <button className={tender === 'cash' ? 'tender-option selected' : 'tender-option'} onClick={() => setTender('cash')}>
+                    <span className="tender-icon">＄</span><span><strong>Cash</strong><small>Cash tender</small></span>{tender === 'cash' && <b>✓</b>}
+                  </button>
+                </div>
+                {tender === 'cash' && (
+                  <div className="cash-entry">
+                    <label htmlFor="fuel-cash-received">Cash received</label>
+                    <div className="cash-input-wrap"><span>$</span><input id="fuel-cash-received" type="number" min="0" step="0.01" value={cashReceived} onChange={(event) => setCashReceived(event.target.value)} placeholder="0.00" /></div>
+                    <div className="cash-shortcuts">
+                      <button onClick={() => setCashReceived((saleTotalCents / 100).toFixed(2))}>Exact Cash</button>
+                      {[20, 40, 60, 100].map((value) => <button key={value} onClick={() => setCashReceived(value.toFixed(2))}>${value}</button>)}
+                    </div>
+                    {cashReceived && (
+                      <div className={`change-row ${canComplete ? '' : 'short'}`}>
+                        <span>{canComplete ? 'Change due' : 'Amount remaining'}</span>
+                        <strong>{money((canComplete ? cashReceivedCents - saleTotalCents : saleTotalCents - cashReceivedCents) / 100)}</strong>
+                      </div>
+                    )}
+                  </div>
+                )}
+                <button className="modal-complete" disabled={!canComplete} onClick={finishCheckout}>Complete fuel sale <span>→</span></button>
+              </>
+            )}
+            <p className="modal-footnote">No external payment service or pump hardware is connected.</p>
+          </section>
+        </div>
+      )}
       <ReceiptModal receipt={receipt} onClose={() => setReceipt(null)} />
     </div>
   );

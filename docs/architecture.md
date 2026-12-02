@@ -8,7 +8,7 @@ flowchart TD
     Main --> App["src/App.jsx<br/>active view + completed sales"]
     App --> TopBar["TopBar.jsx<br/>view navigation + register identity"]
     App --> Store["StoreCheckout.jsx<br/>catalog, search, scanner, age gate, cart"]
-    App --> Fuel["FuelCheckout.jsx<br/>pump, grade, prepay"]
+    App --> Fuel["FuelCheckout.jsx<br/>pump, grade, prepay, tender"]
     Store --> Cart["CartPanel.jsx<br/>totals, tender"]
     Cart --> Receipt["ReceiptModal.jsx<br/>shared printable receipt"]
     Fuel --> Receipt
@@ -23,7 +23,7 @@ flowchart TD
     Fuel --> App
 ```
 
-`App.jsx` owns the selected top-level view, sale count, and last transaction receipt. It keeps both workflow components mounted and toggles their visibility, so switching between Store and Fuel does not discard an in-progress transaction. The store and fuel workflows report completed sales back to `App`. Store checkout passes cart data and callbacks to `CartPanel`; the panel calls the pure pricing functions to calculate discounts, taxable totals, and tax. Both workflows use `ReceiptModal.jsx` for a consistent printable receipt with promotion and loyalty fields. Canceling or completing the store sale clears its cart. All transaction state stays in the browser.
+`App.jsx` owns the selected top-level view, sale count, and last transaction receipt. It keeps both workflow components mounted and toggles their visibility, so switching between Store and Fuel does not discard an in-progress transaction. The store and fuel workflows report completed sales back to `App`. Store checkout passes cart data and callbacks to `CartPanel`; the panel calls the pure pricing functions to calculate discounts, taxable totals, and tax. Fuel checkout prompts for cash or simulated card tender and calculates cash change. Both workflows use `ReceiptModal.jsx` for a consistent printable receipt with promotion and loyalty fields. Canceling or completing the store sale clears its cart. All transaction state stays in the browser.
 
 ## Project map
 
@@ -34,7 +34,7 @@ flowchart TD
 | `src/components/TopBar.jsx` | Likes brand, register status, and view navigation |
 | `src/components/StoreCheckout.jsx` | Product browsing, name/UPC search, quick keys, manual/scanner UPC entry, age verification, cart state |
 | `src/components/CartPanel.jsx` | Promotion controls, tax/totals, tender simulation |
-| `src/components/FuelCheckout.jsx` | Pump selection, fuel grade, prepay amount, local fuel sale and receipt |
+| `src/components/FuelCheckout.jsx` | Pump selection, fuel grade, prepay amount, cash/card tender, local fuel sale and receipt |
 | `src/components/ReceiptModal.jsx` | Shared printable store/fuel receipt, including promotion and loyalty details |
 | `src/data.js` | Mock inventory, categories, fuel grades, recent-sale examples, money formatting |
 | `src/pricing.js` | Cent-based promotion and sales-tax calculations |
