@@ -22,6 +22,6 @@ The static site is generated in `dist/`. For GitHub Pages, publish `dist/` from 
 
 Store and fuel views are separate components under `src/components/`. Sample inventory and fuel grades are in `src/data.js`; store promotions and cent-based tax calculations are in `src/pricing.js`.
 
-The `.github/workflows/deploy-pages.yml` workflow builds and deploys the site to GitHub Pages on pushes to `main` and on manual runs. Enable GitHub Pages for the repository with **GitHub Actions** as the build source before the first deployment.
+The `.github/workflows/deploy-pages.yml` workflow builds and deploys the site to GitHub Pages on pushes to `main` or the initial project branch, and on manual runs. Enable GitHub Pages for the repository with **GitHub Actions** as the build source before the first deployment.
 
 See [the architecture overview](docs/architecture.md) for the runtime component diagram and project map.

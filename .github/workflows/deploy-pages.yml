@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - phylliswong-eagleeye-gas-station-pos-spa
   workflow_dispatch:
 
 permissions:

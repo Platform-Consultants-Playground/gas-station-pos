@@ -41,7 +41,7 @@ flowchart TD
 
 ## Build and deployment
 
-Vite builds the client app into `dist/`. The Pages workflow runs on pushes to `main` and on manual dispatch. No payment, identity, scanner hardware, or fuel-pump service is connected; those interactions are simulated locally.
+Vite builds the client app into `dist/`. The Pages workflow runs on pushes to `main` or the initial project branch and on manual dispatch. No payment, identity, scanner hardware, or fuel-pump service is connected; those interactions are simulated locally.
 
 ## Loyalty integration security
 
