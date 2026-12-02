@@ -9,7 +9,13 @@ export default function App() {
   const [lastReceipt, setLastReceipt] = useState(null);
 
   function recordSale(sale) {
-    setSales((current) => [sale, ...current]);
+    const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(new Date());
+    setSales((current) => [{
+      ...sale,
+      id: String(1049 + current.length),
+      time,
+      kind: sale.type,
+    }, ...current]);
   }
 
   return (
@@ -21,7 +27,7 @@ export default function App() {
         lastReceipt={lastReceipt}
         onReceipt={setLastReceipt}
       />
-      <FuelCheckout isActive={activeTab === 'fuel'} onComplete={recordSale} />
+      <FuelCheckout isActive={activeTab === 'fuel'} onComplete={recordSale} sales={sales} />
       <footer className="app-footer">
         <span>LIKES MARKET & FUEL <b>·</b> POS DEMO</span>
         <span>Store and fuel transactions are recorded locally for demonstration.</span>
