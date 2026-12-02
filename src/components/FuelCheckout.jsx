@@ -140,7 +140,7 @@ export default function FuelCheckout({ isActive = true, onComplete, onReceipt, s
             <div><span>Estimated volume</span><strong>~{preview} gal</strong></div>
             <div className="estimate-total"><span>Prepay total</span><strong>{money(saleTotal)}</strong></div>
           </div>
-          <button className="fuel-complete" disabled={!saleTotal || Boolean(completedSale)} onClick={() => setCheckoutOpen(true)}>Complete fuel sale <span>→</span></button>
+          <button className="fuel-complete" disabled={!saleTotal || Boolean(completedSale)} onClick={() => setCheckoutOpen(true)}>Tender {money(saleTotal)} <span>→</span></button>
           <p className="fuel-demo-note">Demo only · No pump or payment system is connected</p>
           {completedSale && (
             <div className="fuel-success" role="status">
@@ -168,8 +168,8 @@ export default function FuelCheckout({ isActive = true, onComplete, onReceipt, s
           <section className="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="fuel-checkout-title">
             {!processing && <button className="modal-close" onClick={() => setCheckoutOpen(false)} aria-label="Close fuel checkout">×</button>}
             <span className="modal-kicker">FORECOURT · REGISTER 01</span>
-            <h2 id="fuel-checkout-title">{processing ? 'Processing card' : 'Complete fuel sale'}</h2>
-            <p className="modal-description">{processing ? 'Simulating card authorization. No payment is sent.' : 'Select how the customer is paying. This demo does not process a real payment.'}</p>
+            <h2 id="fuel-checkout-title">{processing ? 'Processing card' : 'Select tender'}</h2>
+            <p className="modal-description">{processing ? 'Simulating card authorization. No payment is sent.' : 'Choose card or cash for this fuel purchase.'}</p>
             <div className="modal-total"><span>Total due</span><strong>{money(saleTotal)}</strong></div>
             {processing ? (
               <div className="processing-state" role="status"><span className="spinner" /> Please wait · processing for 2 seconds</div>
