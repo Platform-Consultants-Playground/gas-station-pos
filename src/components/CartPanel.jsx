@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { money } from '../data.js';
 import { calculateCart } from '../pricing.js';
+import ReceiptModal from './ReceiptModal.jsx';
 
 const centsToMoney = (cents) => money(cents / 100);
 
@@ -45,6 +46,7 @@ export default function CartPanel({ cart, onChangeQuantity, onComplete, onCancel
       taxCents: pricing.taxCents,
       totalCents: pricing.totalCents,
       taxExempt,
+      loyalty: { status: 'not-connected' },
       tender: tender === 'cash' ? 'Cash' : 'Card · simulated',
       cashReceivedCents: tender === 'cash' ? cashCents : null,
       changeCents,
@@ -215,39 +217,7 @@ export default function CartPanel({ cart, onChangeQuantity, onComplete, onCancel
         </div>
       )}
 
-      {receiptOpen && receipt && (
-        <div className="modal-backdrop receipt-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setReceiptOpen(false)}>
-          <section className="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
-            <button className="modal-close" onClick={() => setReceiptOpen(false)} aria-label="Close receipt">×</button>
-            <div className="receipt-content">
-              <div className="receipt-brand">LIKES MARKET &amp; FUEL</div>
-              <p className="receipt-address">STORE #3023 · REGISTER 01</p>
-              <h2 id="receipt-title">Digital receipt</h2>
-              <p className="receipt-meta">Receipt #{receipt.receiptNumber}<br />{receipt.completedAt}</p>
-              <div className="receipt-lines">
-                {receipt.lines.map((line, index) => (
-                  <div className="receipt-line" key={`${line.name}-${index}`}>
-                    <span>{line.quantity} × {line.name}<small>{money(line.unitPriceCents / 100)} each</small></span>
-                    <strong>{centsToMoney(line.subtotalCents)}</strong>
-                  </div>
-                ))}
-              </div>
-              {receipt.promos.length > 0 && <div className="receipt-promos"><strong>Promotions</strong>{receipt.promos.map((promo, index) => <div key={`${promo.label}-${index}`}><span>{promo.label}</span><b>−{centsToMoney(promo.discountCents)}</b></div>)}</div>}
-              <div className="receipt-totals">
-                <div><span>Subtotal</span><strong>{centsToMoney(receipt.subtotalCents)}</strong></div>
-                {receipt.discountCents > 0 && <div><span>Total discounts</span><strong>−{centsToMoney(receipt.discountCents)}</strong></div>}
-                <div><span>Sales tax{receipt.taxExempt ? ' · exempt' : ''}</span><strong>{centsToMoney(receipt.taxCents)}</strong></div>
-                <div className="receipt-total"><span>Total</span><strong>{centsToMoney(receipt.totalCents)}</strong></div>
-                <div><span>Tender · {receipt.tender}</span><strong>{receipt.tender === 'Cash' ? centsToMoney(receipt.cashReceivedCents) : centsToMoney(receipt.totalCents)}</strong></div>
-                {receipt.changeCents > 0 && <div><span>Change</span><strong>{centsToMoney(receipt.changeCents)}</strong></div>}
-                {receipt.idCleared && <div className="receipt-id"><span>Age verification</span><strong>ID checked</strong></div>}
-              </div>
-              <p className="receipt-thanks">Thank you · Demo transaction only</p>
-            </div>
-            <div className="receipt-actions"><button onClick={() => window.print()}>⎙ Print receipt</button><button onClick={() => setReceiptOpen(false)}>Done</button></div>
-          </section>
-        </div>
-      )}
+      <ReceiptModal receipt={receiptOpen ? receipt : null} onClose={() => setReceiptOpen(false)} />
     </>
   );
 }

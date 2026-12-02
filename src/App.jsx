@@ -27,7 +27,7 @@ export default function App() {
         lastReceipt={lastReceipt}
         onReceipt={setLastReceipt}
       />
-      <FuelCheckout isActive={activeTab === 'fuel'} onComplete={recordSale} sales={sales} />
+      <FuelCheckout isActive={activeTab === 'fuel'} onComplete={recordSale} onReceipt={setLastReceipt} sales={sales} />
       <footer className="app-footer">
         <span>LIKES MARKET & FUEL <b>·</b> POS DEMO</span>
         <span>Store and fuel transactions are recorded locally for demonstration.</span>

@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { fuelGrades, money, recentSales } from '../data.js';
+import ReceiptModal from './ReceiptModal.jsx';
 
-export default function FuelCheckout({ isActive = true, onComplete, sales = [] }) {
+export default function FuelCheckout({ isActive = true, onComplete, onReceipt, sales = [] }) {
   const [pump, setPump] = useState(4);
   const [gradeId, setGradeId] = useState('regular');
   const [unit, setUnit] = useState('dollars');
   const [amount, setAmount] = useState('40');
   const [completedSale, setCompletedSale] = useState(null);
+  const [receipt, setReceipt] = useState(null);
   const grade = fuelGrades.find((item) => item.id === gradeId);
   const enteredAmount = Math.max(0, Number(amount) || 0);
   const saleTotal = unit === 'dollars' ? enteredAmount : enteredAmount * grade.price;
@@ -16,15 +18,38 @@ export default function FuelCheckout({ isActive = true, onComplete, sales = [] }
 
   function completeFuelSale() {
     if (!saleTotal || completedSale) return;
+    const completedAt = new Date();
+    const totalCents = Math.round(saleTotal * 100);
+    const receiptData = {
+      type: 'Fuel',
+      receiptNumber: `3023-${completedAt.getTime().toString().slice(-6)}`,
+      completedAt: completedAt.toLocaleString(),
+      lines: [{
+        label: `Pump ${String(pump).padStart(2, '0')} · ${grade.name}`,
+        detail: `${preview} gal @ ${money(grade.price)}/gal`,
+        unitPriceCents: totalCents,
+        subtotalCents: totalCents,
+      }],
+      subtotalCents: totalCents,
+      discountCents: 0,
+      promos: [],
+      loyalty: { status: 'not-connected' },
+      totalCents,
+      tender: 'Fuel sale · simulated',
+      changeCents: 0,
+    };
     const sale = {
       type: 'Fuel',
       label: `Pump ${String(pump).padStart(2, '0')} · ${grade.name} · ${preview} gal`,
       total: saleTotal,
       gallons,
       tender: 'Fuel sale · simulated',
+      receipt: receiptData,
     };
     setCompletedSale(sale);
+    setReceipt(receiptData);
     setAmount('');
+    onReceipt(receiptData);
     onComplete(sale);
   }
 
@@ -113,6 +138,7 @@ export default function FuelCheckout({ isActive = true, onComplete, sales = [] }
           </div>
         </section>
       </aside>
+      <ReceiptModal receipt={receipt} onClose={() => setReceipt(null)} />
     </div>
   );
 }
